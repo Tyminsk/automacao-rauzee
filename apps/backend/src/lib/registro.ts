@@ -36,3 +36,17 @@ export function criarRegistrador(env: Ambiente, nome: string) {
 }
 
 export type Registrador = ReturnType<typeof criarRegistrador>;
+
+/**
+ * Para erros que se repetem a cada tentativa de reconexão (ex.: fila BullMQ com o Redis fora):
+ * registra cada mensagem distinta no máximo uma vez por intervalo.
+ */
+export function registrarErroComIntervalo(registro: Registrador, mensagem: string, intervaloMs = 60_000) {
+  const ultimoRegistro = new Map<string, number>();
+  return (erro: Error): void => {
+    const agora = Date.now();
+    if (agora - (ultimoRegistro.get(erro.message) ?? 0) < intervaloMs) return;
+    ultimoRegistro.set(erro.message, agora);
+    registro.error({ err: erro }, mensagem);
+  };
+}

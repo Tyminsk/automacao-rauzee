@@ -21,11 +21,20 @@ export class ErroApi extends Error {
   }
 }
 
+/** Sem resposta neste prazo, a requisição é cancelada e a tela mostra erro (em vez de carregar para sempre). */
+const TEMPO_LIMITE_MS = 10_000;
+
 async function obter<T>(caminho: string): Promise<T> {
   let resposta: Response;
   try {
-    resposta = await fetch(caminho, { headers: { Accept: 'application/json' } });
-  } catch {
+    resposta = await fetch(caminho, {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(TEMPO_LIMITE_MS),
+    });
+  } catch (erro) {
+    if (erro instanceof DOMException && erro.name === 'TimeoutError') {
+      throw new ErroApi('A API demorou demais para responder.', 0, 'TEMPO_ESGOTADO');
+    }
     throw new ErroApi('Não foi possível conectar à API.', 0);
   }
 

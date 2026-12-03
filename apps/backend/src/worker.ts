@@ -4,16 +4,17 @@
  */
 import { Worker } from 'bullmq';
 import { FILAS, type JobCadastroRauzee } from '@rauzee/shared';
-import { ambiente } from './config/ambiente.js';
+import { ambienteOuEncerrar } from './config/ambiente.js';
 import { criarBanco } from './infra/banco/cliente.js';
 import { criarConexaoRedis } from './infra/fila/conexao.js';
-import { criarRegistrador } from './lib/registro.js';
+import { criarRegistrador, registrarErroComIntervalo } from './lib/registro.js';
 import { criarProcessadorCadastro } from './modulos/automacao-rauzee/processador.js';
 
-const env = ambiente();
+const env = ambienteOuEncerrar('worker');
 const registro = criarRegistrador(env, 'worker');
-const { db, pool } = criarBanco(env);
-const conexao = criarConexaoRedis(env, 'worker');
+const { db, pool } = criarBanco(env, registro);
+// Perfil `worker`: espera a reconexão do Redis sem perder jobs (exigência do BullMQ).
+const conexao = criarConexaoRedis(env, 'worker', registro);
 
 const worker = new Worker<JobCadastroRauzee>(FILAS.cadastroRauzee, criarProcessadorCadastro(db, registro), {
   connection: conexao,
@@ -25,7 +26,8 @@ const worker = new Worker<JobCadastroRauzee>(FILAS.cadastroRauzee, criarProcessa
 worker.on('ready', () => registro.info({ fila: FILAS.cadastroRauzee }, 'Worker de automação pronto e aguardando jobs.'));
 worker.on('completed', (job) => registro.info({ jobId: job.id }, 'Job concluído.'));
 worker.on('failed', (job, erro) => registro.warn({ jobId: job?.id, erro: erro.message }, 'Job falhou.'));
-worker.on('error', (erro) => registro.error({ err: erro }, 'Erro no worker.'));
+// Com o Redis fora, o BullMQ emite o mesmo erro a cada tentativa de reconexão.
+worker.on('error', registrarErroComIntervalo(registro, 'Erro no worker.'));
 
 async function encerrar(sinal: string): Promise<void> {
   registro.info({ sinal }, 'Encerrando worker (aguardando job em andamento)...');

@@ -57,7 +57,7 @@ CLAUDE.md          Regras de arquitetura do projeto
    ```
 
    - Troque `POSTGRES_PASSWORD` e use a mesma senha em `DATABASE_URL`.
-   - Gere a chave de proteção de dados pessoais e cole em `DADOS_PESSOAIS_CHAVE`:
+   - Gere a chave de proteção de dados pessoais e cole em `DADOS_PESSOAIS_CHAVE` (**obrigatória**: sem ela a API não inicia):
 
      ```bash
      node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
@@ -83,6 +83,13 @@ CLAUDE.md          Regras de arquitetura do projeto
 npm run dev
 ```
 
+Antes de subir, o comando verifica o ambiente (Node.js, `.env`, PostgreSQL, Redis e migrações):
+
+- `.env` ausente ou inválido → **para** e mostra o que corrigir;
+- PostgreSQL, Redis ou migrações com problema → **avisa** com o comando para resolver e sobe mesmo assim.
+
+A verificação também pode ser rodada sozinha: `npm run verificar-ambiente`.
+
 Sobe três processos:
 
 | Processo | Endereço |
@@ -93,9 +100,27 @@ Sobe três processos:
 
 Também é possível subir cada um separadamente: `npm run dev:web`, `npm run dev:api`, `npm run dev:worker`.
 
+A interface encaminha `/api` para `API_HOST`:`API_PORTA` lidos do mesmo `.env` da API — mudou a porta
+no `.env`, reinicie o `npm run dev` e os dois continuam sincronizados.
+
+## Problemas comuns
+
+| O que aparece | Causa | Como resolver |
+| --- | --- | --- |
+| Dashboard com **"API indisponível"** e serviços **"Sem resposta"** | O processo da API não está rodando (não iniciou, foi fechado ou caiu) | Abra http://127.0.0.1:3333/api/saude no navegador. Se não abrir, veja as linhas `[api]` no terminal e rode `npm run verificar-ambiente`. |
+| `npm run dev` para com **"configuração inválida no .env"** | `.env` ausente ou incompleto (geralmente `DADOS_PESSOAIS_CHAVE` vazia) | Siga a mensagem: ela mostra a variável e o comando para gerar a chave. |
+| **"Serviços com falha"**, PostgreSQL ou Redis **"Indisponível"** | Banco ou Redis fora do ar | `npm run infra:subir` com o Docker Desktop **aberto**. A API reconecta sozinha, sem reiniciar. |
+| PostgreSQL **"Migrações pendentes"** | Tabelas não criadas ou desatualizadas | `npm run db:migrar` |
+| `password authentication failed` após trocar `POSTGRES_PASSWORD` | O volume do Docker guarda a senha do **primeiro** `infra:subir` | Volte a senha antiga no `.env` **ou** apague o volume (perde os dados locais): `docker compose down -v` e depois `npm run infra:subir`. |
+| Docker não sobe o PostgreSQL: porta 5432 em uso | Já existe um PostgreSQL instalado na máquina | Pare o PostgreSQL local, ou use outra porta: `POSTGRES_PORTA=5433` **e** ajuste a porta no `DATABASE_URL`. |
+| `A porta 3333 já está em uso` | Outra API ainda rodando (ex.: outro terminal) | Feche o outro processo ou mude `API_PORTA` no `.env`. |
+
+> No PowerShell do Windows, `curl` é um apelido de outro comando: use `curl.exe` ou simplesmente o navegador.
+
 ## Verificações
 
 ```bash
+npm run verificar-ambiente             # .env, Node.js, PostgreSQL, Redis e migrações
 npm run typecheck                      # TypeScript em todos os pacotes
 npm test                               # testes unitários
 npm run test:e2e                       # testes da interface com Playwright

@@ -3,7 +3,7 @@
  */
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
-import Fastify, { type FastifyInstance } from 'fastify';
+import Fastify, { type FastifyBaseLogger, type FastifyInstance } from 'fastify';
 import type { Redis } from 'ioredis';
 import type pg from 'pg';
 import { ZodError } from 'zod';
@@ -11,7 +11,7 @@ import type { RespostaErro } from '@rauzee/shared';
 import type { Ambiente } from './config/ambiente.js';
 import type { Banco } from './infra/banco/cliente.js';
 import type { FilaCadastro } from './infra/fila/filas.js';
-import { opcoesDeLog } from './lib/registro.js';
+import type { Registrador } from './lib/registro.js';
 import { rotasConfiguracoes } from './modulos/configuracoes/rotas.js';
 import { rotasDashboard } from './modulos/dashboard/rotas.js';
 import { rotasPropostas } from './modulos/propostas/rotas.js';
@@ -19,6 +19,8 @@ import { rotasSaude } from './modulos/saude/rotas.js';
 
 export interface Dependencias {
   env: Ambiente;
+  /** Logger único do processo (Fastify, PostgreSQL e Redis escrevem no mesmo lugar). */
+  registro: Registrador;
   db: Banco;
   pool: pg.Pool;
   redis: Redis;
@@ -33,7 +35,7 @@ declare module 'fastify' {
 
 export async function criarApp(deps: Dependencias): Promise<FastifyInstance> {
   const app = Fastify({
-    logger: opcoesDeLog(deps.env),
+    loggerInstance: deps.registro as FastifyBaseLogger,
     bodyLimit: 1024 * 1024,
     requestIdHeader: 'x-request-id',
   });

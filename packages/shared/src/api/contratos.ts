@@ -13,7 +13,10 @@ export interface RespostaSaude {
   verificadoEm: string;
   servicos: {
     api: EstadoServico;
+    /** `indisponivel` se não conecta OU se há migrações pendentes. */
     postgres: EstadoServico;
+    /** Migrações ainda não aplicadas (`null` quando o banco não respondeu). */
+    migracoesPendentes: number | null;
     redis: EstadoServico;
     /** Quantidade de workers de automação conectados à fila de cadastro. */
     workersAutomacao: number | null;

@@ -4,11 +4,11 @@
  *
  *   npm run automacao:verificar-login
  */
-import { ambiente } from '../config/ambiente.js';
+import { ambienteOuEncerrar } from '../config/ambiente.js';
 import { abrirNavegador, salvarCapturaDiagnostico } from '../modulos/automacao-rauzee/navegador.js';
 import { credenciaisDoAmbiente, fazerLogin } from '../modulos/automacao-rauzee/sessao.js';
 
-const env = ambiente();
+const env = ambienteOuEncerrar('verificação');
 const credenciais = credenciaisDoAmbiente(env);
 const sessao = await abrirNavegador(env);
 
