@@ -139,12 +139,18 @@ function StatusServicos() {
   const { data, isError, isPending } = useSaude();
   const estado = (valor: EstadoServico | undefined) => (isPending || isError || !valor ? 'desconhecido' : valor);
   const workers = data?.servicos.workersAutomacao;
+  const migracoesPendentes = data?.servicos.migracoesPendentes ?? 0;
 
   return (
     <>
       <ul className="divide-y divide-slate-100">
         <LinhaServico icone={Server} nome="API da Central" estado={isError ? 'indisponivel' : estado(data?.servicos.api)} />
-        <LinhaServico icone={Database} nome="PostgreSQL" estado={estado(data?.servicos.postgres)} detalhe="Propostas, análises e histórico" />
+        <LinhaServico
+          icone={Database}
+          nome="PostgreSQL"
+          estado={estado(data?.servicos.postgres)}
+          detalhe={migracoesPendentes > 0 ? 'Migrações pendentes: rode npm run db:migrar' : 'Propostas, análises e histórico'}
+        />
         <LinhaServico icone={Workflow} nome="Redis / BullMQ" estado={estado(data?.servicos.redis)} detalhe="Filas de automação" />
         <LinhaServico
           icone={Bot}

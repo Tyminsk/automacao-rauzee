@@ -5,10 +5,10 @@
  *   npm run automacao:verificar-navegador
  */
 import { chromium } from 'playwright';
-import { ambiente } from '../config/ambiente.js';
+import { ambienteOuEncerrar } from '../config/ambiente.js';
 import { opcoesDeLancamento } from '../modulos/automacao-rauzee/navegador.js';
 
-const env = ambiente();
+const env = ambienteOuEncerrar('verificação');
 const navegador = await chromium.launch(opcoesDeLancamento(env));
 try {
   const pagina = await navegador.newPage();

@@ -65,6 +65,10 @@ tests/e2e/    testes Playwright da interface (não acessam a Rauzee)
   genérica + `requisicaoId`; detalhes só no log.
 - **Banco**: alterou `schema.ts` → `npm run db:gerar -w @rauzee/backend -- --name <descricao>` → revisar o SQL → `npm run db:migrar`.
   Nunca editar migração já aplicada.
+- **Resiliência**: chamadas a serviços externos em rotas HTTP usam `comTempoLimite` (`lib/tempo-limite.ts`);
+  nenhuma requisição pode ficar pendurada. Conexão Redis da API usa o perfil `api` (falha rápido); só o worker
+  usa o perfil `worker`. Pool do PostgreSQL, conexões Redis, `Queue` e `Worker` sempre com listener de `error`
+  (sem ele, uma queda derruba o processo ou inunda o terminal).
 - **Filas**: nomes em `FILAS` (shared). Payload só com IDs. Cadastro com `concurrency: 1` e poucas tentativas
   (cadastro duplicado na Rauzee é pior que falha visível). Processadores devem ser idempotentes.
 - **Playwright (automação)**: um navegador por job, sempre fechado em `finally`. Preferir `getByTestId`/`getByRole`.
@@ -82,7 +86,8 @@ tests/e2e/    testes Playwright da interface (não acessam a Rauzee)
 ## Comandos
 
 ```bash
-npm run dev            # API + worker + web (exige Postgres e Redis no ar)
+npm run dev            # verifica o ambiente e sobe API + worker + web
+npm run verificar-ambiente  # .env, Node.js, PostgreSQL, Redis e migrações
 npm run typecheck      # TypeScript em todos os pacotes
 npm test               # testes unitários (node:test via tsx)
 npm run test:e2e       # testes Playwright da interface
