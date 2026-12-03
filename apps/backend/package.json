@@ -1,0 +1,39 @@
+{
+  "name": "@rauzee/backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "API HTTP e worker de automação (BullMQ + Playwright) da Central de Automação",
+  "type": "module",
+  "scripts": {
+    "dev:api": "tsx watch --conditions=@rauzee/source src/api.ts",
+    "dev:worker": "tsx watch --conditions=@rauzee/source src/worker.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start:api": "node dist/api.js",
+    "start:worker": "node dist/worker.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsx --conditions=@rauzee/source --test \"src/**/*.test.ts\"",
+    "db:gerar": "drizzle-kit generate",
+    "db:migrar": "tsx --conditions=@rauzee/source src/infra/banco/migrar.ts",
+    "automacao:verificar-navegador": "tsx --conditions=@rauzee/source src/scripts/verificar-navegador.ts",
+    "automacao:verificar-login": "tsx --conditions=@rauzee/source src/scripts/verificar-login.ts"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.4.3",
+    "@fastify/helmet": "^13.2.0",
+    "@rauzee/shared": "0.1.0",
+    "bullmq": "^6.7.12",
+    "drizzle-orm": "^0.45.4",
+    "fastify": "^5.12.8",
+    "ioredis": "^6.1.1",
+    "pg": "^8.23.1",
+    "pino": "^10.4.0",
+    "playwright": "^1.65.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.11",
+    "pino-pretty": "^13.2.0",
+    "tsx": "^4.23.15"
+  }
+}
