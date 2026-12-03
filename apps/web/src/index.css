@@ -1,0 +1,43 @@
+@import 'tailwindcss';
+
+/* Identidade visual: azul (marca), branco e detalhes em laranja (destaque). */
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-marca-50: #eef4ff;
+  --color-marca-100: #dae6ff;
+  --color-marca-200: #bdd3ff;
+  --color-marca-300: #90b6fd;
+  --color-marca-400: #5c8ff9;
+  --color-marca-500: #3768f3;
+  --color-marca-600: #2149e7;
+  --color-marca-700: #1a37cf;
+  --color-marca-800: #1b2fa7;
+  --color-marca-900: #1c2d83;
+  --color-marca-950: #0e1a4b;
+
+  --color-destaque-50: #fff7ed;
+  --color-destaque-100: #ffedd5;
+  --color-destaque-200: #fed7aa;
+  --color-destaque-300: #fdba74;
+  --color-destaque-400: #fb923c;
+  --color-destaque-500: #f97316;
+  --color-destaque-600: #ea580c;
+  --color-destaque-700: #c2410c;
+  --color-destaque-800: #9a3412;
+  --color-destaque-900: #7c2d12;
+}
+
+@layer base {
+  html {
+    @apply bg-slate-50 text-slate-800 antialiased;
+  }
+
+  body {
+    @apply min-h-screen;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-marca-500;
+  }
+}

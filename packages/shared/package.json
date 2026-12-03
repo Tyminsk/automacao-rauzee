@@ -1,0 +1,25 @@
+{
+  "name": "@rauzee/shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tipos, constantes e utilitários de domínio compartilhados entre web e backend",
+  "type": "module",
+  "exports": {
+    ".": {
+      "@rauzee/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsx --conditions=@rauzee/source --test \"src/**/*.test.ts\""
+  },
+  "devDependencies": {
+    "tsx": "^4.23.15"
+  }
+}
